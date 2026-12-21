@@ -1,0 +1,14 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(participant, "Участник")
+
+System_Boundary(system, "Facecontrol Service") {
+    Container(api, "Facecontrol API", "Java / Spring")
+    Container(db, "Facecontrol Database", "PostgreSQL")
+
+    Rel(participant, api, "Отправляет UUID для аутентификации / получает результат аутентификации", "HTTP/JSON")
+    Rel(api, db, "Обращается к базе данных для получения и обновления данных участников", "JDBC/SQL")
+}
+
+@enduml
