@@ -3,12 +3,11 @@ package com.club.authservice.service;
 import com.club.authservice.entity.Person;
 import com.club.authservice.exception.PersonException;
 import com.club.authservice.repository.PersonRepository;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -17,40 +16,30 @@ public class PersonService {
     private final PersonRepository personRepository;
 
     public Person findById(Long id) {
-        Optional<Person> byId = personRepository.findById(id);
-        if (byId.isEmpty()) {
-            throw new PersonException("Гость не найден. Проход воспрещен");
-        }
-        return byId.get();
+        return personRepository.findByIdAndDeletedIsFalse(id)
+                .orElseThrow(() -> new PersonException("Гость не найден. Проход воспрещен"));
     }
 
-    public List<Person> findAll() {
-        return personRepository.findAll().stream()
-                .filter(person -> !person.getDeleted())
-                .toList();
+    public Page<Person> findAll(Pageable pageable) {
+        return personRepository.findByDeletedIsFalse(pageable);
     }
 
     @Transactional
-    public Person createPerson(String name, Integer age, Boolean sober) {
-        return personRepository.save(new Person(name, age, sober));
+    public Person createPerson(String name, Integer age) {
+        return personRepository.save(new Person(name, age));
     }
 
     @Transactional
-    public Person updatePerson(Long id, String name, Integer age, Boolean sober) {
-        Person byId = findById(id);
-        byId.setName(name);
-        byId.setAge(age);
-        byId.setSober(sober);
-        return byId;
+    public Person updatePerson(Long id, String name, Integer age) {
+        Person person = findById(id);
+        person.setName(name);
+        person.setAge(age);
+        return person;
     }
 
     @Transactional
     public void deletePerson(Long id) {
-        Person byId = findById(id);
-        if (byId.getDeleted()) {
-            throw new PersonException("Гость не найден. Проход воспрещен");
-        } else {
-            byId.setDeleted(true);
-        }
+        Person person = findById(id);
+        person.setDeleted(true);
     }
 }

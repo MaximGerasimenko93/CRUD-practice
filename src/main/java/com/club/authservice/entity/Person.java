@@ -1,12 +1,19 @@
 package com.club.authservice.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.UUID;
 
 @Entity
 @NoArgsConstructor
@@ -17,6 +24,11 @@ public class Person {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Getter
     private Long id;
+
+    @Getter
+    @NotNull
+    @Column(nullable = false, unique = true, updatable = false)
+    private UUID uuid;
 
     @Getter
     @Setter
@@ -34,36 +46,29 @@ public class Person {
 
     @Getter
     @Setter
-    @NotNull
     @Column(nullable = false)
-    private Boolean sober;
+    private boolean deleted;
 
-    @Getter
-    @Setter
-    @NotNull
-    @Column(nullable = false)
-    private Boolean deleted = false;
-
-    public Person(String name, Integer age, Boolean sober) {
+    public Person(String name, Integer age) {
+        this.uuid = UUID.randomUUID();
         this.name = name;
         this.age = age;
-        this.sober = sober;
     }
 
     @Override
     public final boolean equals(Object o) {
+        if (this == o) return true;
         if (!(o instanceof Person that)) return false;
-        return getId() != null && getId().equals(that.getId());
+        return getUuid() != null && getUuid().equals(that.getUuid());
     }
-
 
     @Override
     public final int hashCode() {
-        return Person.class.hashCode();
+        return getUuid() != null ? getUuid().hashCode() : Person.class.hashCode();
     }
 
     @Override
     public String toString() {
-        return "guest{id = " + id + " person_name = " + name + " age = " + age + " is_sober = " + sober + "}";
+        return "Person{" + "id=" + id + ", uuid=" + uuid + ", name='" + name + '\'' + ", age=" + age + ", deleted=" + deleted + '}';
     }
 }

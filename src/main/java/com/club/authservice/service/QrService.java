@@ -7,12 +7,12 @@ import com.club.authservice.exception.QrException;
 import com.club.authservice.exception.UuidException;
 import com.club.authservice.repository.QrRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -23,14 +23,10 @@ public class QrService {
     private final PersonService personService;
 
     public Qr findByUuid(UUID uuid) {
-        Optional<Qr> qrByUuid = qrRepository.findByUuid(uuid);
+        Qr qr = qrRepository.findByUuid(uuid)
+                .orElseThrow(() -> new UuidException("Неверный QR. Проход воспрещен"));
 
-        if (qrByUuid.isEmpty()) {
-            throw new UuidException("Неверный QR. Проход воспрещен");
-        }
-
-        Qr qr = qrByUuid.get();
-        if (qr.getUsedAt() != null || qr.getPerson().getDeleted()) {
+        if (qr.getUsedAt() != null || qr.getPerson().isDeleted()) {
             throw new UuidException("Неверный QR. Проход воспрещен");
         }
         return qr;
@@ -45,52 +41,50 @@ public class QrService {
 
     @Transactional
     public Qr changeUuid(UUID uuid) {
-        Qr byUuid = findByUuid(uuid);
+        Qr qr = findByUuid(uuid);
         LocalDateTime usedAt = LocalDateTime.now();
-        byUuid.usedFlag(usedAt);
+        qr.usedFlag(usedAt);
         qrRepository.flush();
-        return qrRepository.save(new Qr(UUID.randomUUID(), byUuid.getPerson(), usedAt));
+        return qrRepository.save(new Qr(UUID.randomUUID(), qr.getPerson(), usedAt));
     }
 
     @Transactional
     public Qr createQr(Long id) {
-        Person byId = personService.findById(id);
-        if (byId.getDeleted() == true) {
+        Person person = personService.findById(id);
+
+        if (person.isDeleted()) {
             throw new PersonException("Гость не найден. Проход воспрещен");
         }
-        Optional<Qr> activeQr = qrRepository.findByPersonIdAndUsedAtIsNull(id);
-        if (activeQr.isPresent()) {
+
+        if (qrRepository.findByPersonIdAndUsedAtIsNull(id).isPresent()) {
             throw new QrException("QR-код уже активирован");
         }
-        return createInitialQr(byId);
+        return createInitialQr(person);
     }
 
-    public List<Qr> findAll() {
-        return qrRepository.findAll();
+    public Page<Qr> findAll(Pageable pageable) {
+        return qrRepository.findAll(pageable);
     }
 
     public Qr findById(Long id) {
-        Optional<Qr> byId = qrRepository.findById(id);
-        if (byId.isEmpty()) {
-            throw new QrException("QR-код не найден. Проход воспрещен");
-        }
-        return byId.get();
+        return qrRepository.findById(id)
+                .orElseThrow(() -> new QrException("QR-код не найден. Проход воспрещен"));
     }
 
     @Transactional
     public Qr updateQr(Long id) {
-        Qr byId = findById(id);
-        if (byId.getUsedAt() != null) {
+        Qr qr = findById(id);
+        if (qr.getUsedAt() != null) {
             throw new QrException("QR-код не найден. Проход воспрещен");
         }
-        byId.usedFlag(LocalDateTime.now());
+        qr.usedFlag(LocalDateTime.now());
         qrRepository.flush();
-        return createInitialQr(byId.getPerson());
+        return createInitialQr(qr.getPerson());
     }
 
     @Transactional
     public void deleteQr(Long id) {
-        Qr byId = findById(id);
-        qrRepository.delete(byId);
+        Qr qr = findById(id);
+        qrRepository.delete(qr);
     }
 }
