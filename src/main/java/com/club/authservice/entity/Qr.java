@@ -18,31 +18,27 @@ import java.util.UUID;
 
 @Entity
 @NoArgsConstructor
+@Getter
 @Table(name = "qrs")
 public class Qr {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Getter
     private Long id;
 
-    @Getter
     @NotNull
     @Column(nullable = false, unique = true)
     private UUID uuid;
 
     @ManyToOne
     @JoinColumn(name = "person_id", nullable = false)
-    @Getter
     @NotNull
     private Person person;
 
     @Column(name = "created_at", nullable = false)
-    @Getter
     @NotNull
     private LocalDateTime createdAt;
 
-    @Getter
     @Column(name = "used_at")
     private LocalDateTime usedAt;
 

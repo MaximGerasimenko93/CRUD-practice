@@ -17,34 +17,30 @@ import java.util.UUID;
 
 @Entity
 @NoArgsConstructor
+@Getter
 @Table(name = "persons")
 public class Person {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Getter
     private Long id;
 
-    @Getter
     @NotNull
     @Column(nullable = false, unique = true, updatable = false)
     private UUID uuid;
 
-    @Getter
     @Setter
     @NotNull
     @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String name;
 
-    @Getter
     @Setter
     @NotNull
     @Min(18)
     @Column(nullable = false)
     private Integer age;
 
-    @Getter
     @Setter
     @Column(nullable = false)
     private boolean deleted;
