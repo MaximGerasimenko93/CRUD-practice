@@ -1,0 +1,10 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(participant, "Участник", "Отправляет UUID для аутентификации / получает результат аутентификации")
+
+System(facecontrol, "Facecontrol Service", "Проверяет UUID участника и принимает решение о предоставлении доступа")
+
+Rel(participant, facecontrol, "Отправляет UUID для аутентификации / получает результат аутентификации", "HTTP/JSON")
+
+@enduml
